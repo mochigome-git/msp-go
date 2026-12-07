@@ -102,4 +102,5 @@ container; `PERF_MONITOR=true` prints message throughput every second.
 ## Links
 
 - Source: [GitHub](https://github.com/mochigome-git/msp-go)
-- Docker Hub: [mochigome/msp-go](https://hub.docker.com/r/mochigome/msp-go)
+- Image: `public.ecr.aws/pixelsofts/gomsp-edge` (tags follow the GitHub release, e.g. `:v1.4.1`, `:stable`). See [docs/ci-cd.md](docs/ci-cd.md).
+- Docker Hub (old, no longer updated by CI): [mochigome/msp-go](https://hub.docker.com/r/mochigome/msp-go)
