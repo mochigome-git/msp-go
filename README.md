@@ -1,4 +1,9 @@
-# mochigome-git:msp-go
+# msp-go
+
+[![CI](https://github.com/mochigome-git/msp-go/actions/workflows/ci.yml/badge.svg)](https://github.com/mochigome-git/msp-go/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mochigome-git/msp-go?sort=semver)](https://github.com/mochigome-git/msp-go/releases)
+[![Go Reference](https://pkg.go.dev/badge/github.com/mochigome-git/msp-go.svg)](https://pkg.go.dev/github.com/mochigome-git/msp-go)
+[![License](https://img.shields.io/github/license/mochigome-git/msp-go)](LICENSE)
 
 Reads data from Mitsubishi PLCs over the MC protocol (SLMP) and publishes it
 to an MQTT broker, or copies values directly between two PLCs.
@@ -22,7 +27,7 @@ docker compose up -d
 services:
   msp:
     container_name: msp-go
-    image: mochigome/msp-go:2.22.5
+    image: public.ecr.aws/pixelsofts/gomsp-edge:stable
     restart: always
     stop_grace_period: 30s
     env_file:
@@ -34,6 +39,29 @@ services:
 
 The container runs as a non-root user (uid 65532); mounted certificate files
 must be readable by it.
+
+## Docker image
+
+`public.ecr.aws/pixelsofts/gomsp-edge` is public (no login needed) and built
+by CI for **linux/amd64** and **linux/arm64** (e.g. Raspberry Pi 4/5, Jetson).
+It is a static binary on distroless, about 5 MB.
+
+| Tag | What it is | Use it for |
+|---|---|---|
+| `:v1.4.1` | exactly that release, never changes | production you want pinned |
+| `:v1.4` | newest patch release of 1.4 | auto-updates without minor changes |
+| `:stable` / `:latest` | newest release | devices that should follow releases |
+| `:edge` | newest commit on `main` | test devices only |
+| `:sha-<commit>` | one commit on `main` (newest 20 kept) | trying a fix on one device |
+
+Image versions match the [GitHub releases](https://github.com/mochigome-git/msp-go/releases).
+A moving tag (`stable`, `v1.4`, `edge`) only updates when the device pulls again:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+How images are built and released: [docs/ci-cd.md](docs/ci-cd.md).
 
 ## Configuration
 
@@ -90,11 +118,32 @@ Once a PLC has a `_CONDITION`, sources without a rule are never written.
 Condition values from a PLC that becomes unreachable, or older than 30 s,
 are ignored. `WRITE_MAP_PRIM_TO_SEC` is the reverse direction.
 
+## Use as a Go library
+
+```bash
+go get github.com/mochigome-git/msp-go@latest
+```
+
+| Package | |
+|---|---|
+| `pkg/mcp` | MC protocol (SLMP) 3E/1E client |
+| `pkg/plc` | `PLCClient` interface shared by the PLC drivers |
+| `pkg/plc/mitsubishi` | Mitsubishi driver: reads, writes, block reads, text decoding |
+| `pkg/plc/shibaura` | Shibaura Modbus TCP probe (experimental) |
+| `pkg/utils` | device parsing helpers |
+
+Since v1.4.0 the Mitsubishi driver lives in `pkg/plc/mitsubishi` (it was
+`pkg/plc`). The API under `pkg/` may still change between minor versions.
+
 ## Development
 
 ```bash
 go test -race ./...
 ```
+
+CI runs gofmt, `go vet`, `go test -race` and govulncheck on every push and PR.
+To release, publish a GitHub release with a new `vX.Y.Z` tag on `main`; CI
+builds and pushes the image with the same version.
 
 Diagnostics: `PPROF_PORT=6060` serves pprof on `127.0.0.1` inside the
 container; `PERF_MONITOR=true` prints message throughput every second.
@@ -102,5 +151,9 @@ container; `PERF_MONITOR=true` prints message throughput every second.
 ## Links
 
 - Source: [GitHub](https://github.com/mochigome-git/msp-go)
-- Image: `public.ecr.aws/pixelsofts/gomsp-edge` (tags follow the GitHub release, e.g. `:v1.4.1`, `:stable`). See [docs/ci-cd.md](docs/ci-cd.md).
-- Docker Hub (old, no longer updated by CI): [mochigome/msp-go](https://hub.docker.com/r/mochigome/msp-go)
+- Image: [gallery.ecr.aws/pixelsofts/gomsp-edge](https://gallery.ecr.aws/pixelsofts/gomsp-edge)
+- Docker Hub `mochigome/msp-go`: old images only, no longer updated
+
+## License
+
+[Apache 2.0](LICENSE)
