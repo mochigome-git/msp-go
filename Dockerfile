@@ -31,14 +31,16 @@ COPY --from=builder /app/main /app/main
 WORKDIR /app
 USER nonroot:nonroot
 
+# Set by CI (.github/workflows/ci.yml): the release number on v* tags and
+# edge-<sha> on main. Informational; the binary does not read it yet.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 ENTRYPOINT ["/app/main"]
 
-# Multi-arch build:
-#   docker buildx create --use
-#   docker buildx build --platform linux/amd64,linux/arm64 -t mochigome/msp-go:<version> --push .
+# Images are built and pushed by CI, see docs/ci-cd.md:
+#   push to main  -> public.ecr.aws/pixelsofts/gomsp-edge:sha-<sha>, :edge
+#   push tag v*   -> :vX.Y.Z, :vX.Y, :stable, :latest
 #
-# Single-arch build:
-#   docker build -t mochigome/msp-go:<version> .
-#   docker push mochigome/msp-go:<version>
-#
-# AWS ECR: see script/deploy-ecr.sh
+# Local multi-arch build:
+#   docker buildx build --platform linux/amd64,linux/arm64 -t msp-go:dev .

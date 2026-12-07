@@ -1,7 +1,7 @@
 services:
   msp:
     container_name: msp-go
-    image: mochigome/msp-go:2.22.5
+    image: public.ecr.aws/pixelsofts/gomsp-edge:stable
     restart: always
     stop_grace_period: 30s
     env_file:
